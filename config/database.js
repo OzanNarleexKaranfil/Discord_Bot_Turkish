@@ -1,15 +1,9 @@
 const mongoose = require('mongoose');
-require('dotenv').config();
 
 module.exports = {
     connect: async () => {
-        try {
-            await mongoose.connect(process.env.MONGODB_URI);
-            console.log('📦 MongoDB veritabanına başarıyla bağlanıldı!');
-        } catch (error) {
-            console.error('MongoDB bağlantı hatası:', error);
-            process.exit(1);
-        }
+        await mongoose.connect(process.env.MONGODB_URI);
+        console.log('📦 MongoDB veritabanına başarıyla bağlanıldı!');
 
         mongoose.connection.on('error', err => {
             console.error('MongoDB bağlantı hatası:', err);
@@ -23,5 +17,6 @@ module.exports = {
             await mongoose.connection.close();
             process.exit(0);
         });
-    }
-}; 
+    },
+    disconnect: () => mongoose.disconnect()
+};
