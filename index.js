@@ -4,14 +4,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 require('dotenv').config();
 
+const requiredSettings = ['DISCORD_TOKEN', 'DISCORD_CLIENT_ID', 'MONGODB_URI'];
+const missingSettings = requiredSettings.filter(name => !process.env[name]?.trim());
+if (missingSettings.length > 0) {
+    console.error(`Eksik ortam değişkenleri: ${missingSettings.join(', ')}. README.md dosyasındaki kurulum adımlarını izleyin.`);
+    process.exit(1);
+}
+
 // MongoDB bağlantısı
 const database = require('./config/database');
 const User = require('./models/User');
 const Guild = require('./models/Guild');
 const Ticket = require('./models/Ticket');
-
-// Veritabanına bağlan
-database.connect();
 
 const client = new Client({ 
     intents: [
@@ -355,11 +359,13 @@ for (const file of commandFiles) {
     }
 }
 
-// Slash komutları Discord API'sine kaydetme
-const rest = new REST().setToken(token);
-
-(async () => {
+async function start() {
+    let step = 'MongoDB bağlantısı';
     try {
+        await database.connect();
+
+        step = 'Discord komut kaydı';
+        const rest = new REST().setToken(token);
         console.log('Slash komutları yükleniyor...');
 
         await rest.put(
@@ -368,10 +374,18 @@ const rest = new REST().setToken(token);
         );
 
         console.log('Slash komutları başarıyla yüklendi!');
+
+        step = 'Discord oturumu';
+        await client.login(token);
     } catch (error) {
-        console.error(error);
+        console.error(`${step} başarısız (${error?.name ?? 'Error'}). Bağlantıyı ve ortam ayarlarını kontrol edin.`);
+        try {
+            await database.disconnect();
+        } finally {
+            process.exitCode = 1;
+        }
     }
-})();
+}
 
 // Bot hazır olduğunda
 client.once(Events.ClientReady, async readyClient => {
@@ -707,4 +721,7 @@ client.on(Events.GuildCreate, async guild => {
     }
 });
 
-client.login(token); 
+start().catch(() => {
+    console.error('Başlatma hatasından sonra MongoDB bağlantısı kapatılamadı.');
+    process.exit(1);
+});

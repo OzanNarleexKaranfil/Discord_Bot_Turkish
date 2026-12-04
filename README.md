@@ -60,7 +60,8 @@ Bu Discord botu, sunucunuzu yönetmenize yardımcı olan gelişmiş özelliklere
 
 1. Bu projeyi klonlayın:
 ```bash
-git clone [repo-url]
+   git clone https://github.com/OzanNarleexKaranfil/Discord_Bot_Turkish.git
+   cd Discord_Bot_Turkish
 ```
 
 2. Gerekli paketleri yükleyin:
@@ -68,7 +69,9 @@ git clone [repo-url]
 npm install
 ```
 
-3. `.env` dosyasını oluşturun ve aşağıdaki bilgileri ekleyin:
+3. Discord Developer Portal'da uygulamanızın **Bot** ayarlarından **Server Members Intent** ve **Message Content Intent** seçeneklerini açın. Kurulum bağlantısında `bot` ve `applications.commands` kapsamlarını seçip botu sunucunuza ekleyin.
+
+4. Proje kökünde `.env` dosyasını oluşturun. `DISCORD_CLIENT_ID` için uygulamanın **Application ID** değerini, `DISCORD_TOKEN` için bot token'ını ve `MONGODB_URI` için botun erişebileceği MongoDB bağlantı adresini kullanın. YouTube bildirimleri için ayrıca YouTube Data API anahtarı gerekir.
 ```env
 DISCORD_TOKEN=bot-token
 DISCORD_CLIENT_ID=client-id
@@ -76,7 +79,7 @@ YOUTUBE_API_KEY=youtube-api-key
 MONGODB_URI=mongodb-connection-string
 ```
 
-4. Botu başlatın:
+5. Botu başlatın:
 ```bash
 npm start
 ```
@@ -149,4 +152,4 @@ Bot MongoDB veritabanını kullanır ve şu koleksiyonları içerir:
 
 ## Lisans
 
-Bu proje MIT lisansı altında lisanslanmıştır. Daha fazla bilgi için `LICENSE` dosyasına bakın. 
+Bu proje MIT lisansı altında lisanslanmıştır. Daha fazla bilgi için `LICENSE` dosyasına bakın.
